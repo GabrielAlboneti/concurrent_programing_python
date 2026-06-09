@@ -1,0 +1,9 @@
+venv
+.venv
+.env
+.vscode
+*.zip
+*.mkd
+
+# Pasta do tutorial
+tutorial_src 
