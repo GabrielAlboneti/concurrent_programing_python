@@ -6,6 +6,16 @@ from utils.base import get_perftime, run_simulated_io
 from utils.constants import BUSY_WAIT_TIME
 from utils.prints import Print
 
+
+def custom_hook(exc: threading.ExceptHookArgs) -> None:
+   Print.error(repr(exc.exc_value), tag=" Custom hook")  # Aqui vem o tratamento do erro
+
+
+# Último recurso - use somente se o erro persistir após os outros métodos
+# Sempre tente 1) arrumar direto no target ou 2) tratar em um método run
+# customizado (herança)
+# threading.excepthook = custom_hook
+
 if __name__ == "__main__":
    start_time = time.perf_counter()
 
@@ -36,7 +46,7 @@ if __name__ == "__main__":
          threading.Thread(
             target=run_simulated_io,
             name=f"thread{i}",
-            args=(f"Work {i}", 1, Ansi.rand_fg(true_color=False)),
+            args=(f"Work {i}", 1, Ansi.rand_fg(true_color=True)),
          )
          for i in range(4, 16)
       ]
@@ -46,11 +56,11 @@ if __name__ == "__main__":
    while temp_threads:
       for t in temp_threads:
          if t.ident is None:
-            Print.green(f"Thread {t.name} iniciada...")
+            # Print.green(f"Thread {t.name} iniciada...")
             t.start()
 
          if not t.is_alive():
-            Print.yellow(f"Thread {t.name} finalizada...")
+            # Print.yellow(f"Thread {t.name} finalizada...")
             temp_threads.remove(t)
 
       # previne busy wait (busy_wait_time = 1 / 100 [100 ciclos por minuto])
